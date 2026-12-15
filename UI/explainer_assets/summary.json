@@ -1,0 +1,70 @@
+{
+  "femur": {
+    "stl_faces": 213884,
+    "broken_open_edges": 72,
+    "mesh": {
+      "nodes": 2611,
+      "elements": 8859,
+      "max_ar": 3.06,
+      "min_dih": 18.33,
+      "min_sj": 0.1858
+    },
+    "field_coverage_pct": 100.0,
+    "field_source_points": 625788,
+    "field_nn_median_mm": 0.434,
+    "e_min_mpa": 334.0,
+    "e_median_mpa": 4389.4,
+    "e_max_mpa": 24733.0,
+    "rbm_rank": 6,
+    "constrained_dofs": 408,
+    "smoke_elapsed_s": 0.7814,
+    "force_summary": {
+      "total_nodes": 2611,
+      "loaded_nodes": 43,
+      "constrained_nodes": 136,
+      "reaction_nodes": 43,
+      "total_applied_force": [
+        0.0,
+        0.0,
+        -1882.79328
+      ],
+      "total_applied_magnitude": 1882.79328,
+      "max_nodal_applied_force": 73.86511,
+      "total_reaction_force": [
+        -1e-05,
+        2e-05,
+        1883.19257
+      ],
+      "total_reaction_magnitude": 1883.19257,
+      "max_nodal_reaction_force": 73.88008,
+      "force_balance_residual": 0.3993,
+      "max_displacement": 20.042743
+    }
+  },
+  "thingi10k": {
+    "nodes": 666,
+    "elements": 2376,
+    "force_summary": {
+      "total_nodes": 666,
+      "loaded_nodes": 45,
+      "constrained_nodes": 45,
+      "reaction_nodes": 45,
+      "total_applied_force": [
+        0.0,
+        0.0,
+        -286.31854
+      ],
+      "total_applied_magnitude": 286.31854,
+      "max_nodal_applied_force": 9.00711,
+      "total_reaction_force": [
+        -0.0,
+        0.0,
+        286.30599
+      ],
+      "total_reaction_magnitude": 286.30599,
+      "max_nodal_reaction_force": 9.0065,
+      "force_balance_residual": 0.01255,
+      "max_displacement": 0.012679
+    }
+  }
+}

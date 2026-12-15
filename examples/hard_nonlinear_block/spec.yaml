@@ -1,0 +1,87 @@
+# Deliberately hard nonlinear benchmark:
+# Near-incompressible neo-Hookean (v = 0.495) subjected to 65% compressive strain
+# in aggressive coarse steps (step_size=0.5, max_retries=0) to reproduce convergence
+# failures for downstream self-correcting solver agents (fixable via numerical-tier edits).
+version: "1.0"
+case_name: hard_nonlinear_block
+
+units:
+  length: mm
+  force: N
+  mass: tonne
+  time: s
+  stl_scale: 1.0
+
+geometry:
+  stl_path: ../../data/synthetic/hard_nonlinear_block.stl
+  repair_policy: conservative
+  max_volume_change_pct: 2.0
+
+mesh:
+  element_type: tet4
+  target_size: 4.0
+  seed: 42
+
+materials:
+  - name: NearIncompressibleRubber
+    type: neo-Hookean
+    parameters:
+      density: 1.0e-9
+      E: 10.0
+      v: 0.495
+
+regions:
+  - name: Block
+    tag: 1
+    material: NearIncompressibleRubber
+
+boundary_conditions:
+  - name: FixBottom
+    type: zero_displacement
+    selector:
+      type: plane
+      point: [0.0, 0.0, 0.0]
+      normal: [0.0, 0.0, 1.0]
+      tolerance: 0.05
+    dofs: [x, y, z]
+  - name: CompressTop
+    type: prescribed_displacement
+    selector:
+      type: plane
+      point: [0.0, 0.0, 20.0]
+      normal: [0.0, 0.0, 1.0]
+      tolerance: 0.05
+    dofs: [z]
+    value: -13.0
+    load_curve: 1
+    relative: false
+
+load_curves:
+  - id: 1
+    interpolate: LINEAR
+    points:
+      - [0.0, 0.0]
+      - [1.0, 1.0]
+
+solver:
+  analysis: STATIC
+  time_steps: 2
+  step_size: 0.5
+  max_refs: 5
+  max_ups: 5
+  dtol: 0.001
+  etol: 0.01
+  rtol: 0.0
+  lstol: 0.9
+  qn_method: BFGS
+  time_stepper:
+    dtmin: 0.5
+    dtmax: 0.5
+    max_retries: 0
+    opt_iter: 10
+
+output:
+  plot_variables:
+    - displacement
+    - stress
+    - relative volume

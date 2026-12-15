@@ -1,0 +1,54 @@
+# Deliberately broken case: CSV field outside mesh -> expects E_FIELD_COVERAGE_LOW
+version: "1.0"
+case_name: broken_low_coverage
+
+units:
+  length: mm
+  force: N
+  mass: tonne
+  time: s
+
+geometry:
+  stl_path: ../../data/thingi10k/clean_1.stl
+  repair_policy: conservative
+
+mesh:
+  element_type: tet4
+  target_size: 4.0
+
+fields:
+  - name: far_field
+    file: ../../data/thingi10k/out_of_mesh_E.csv
+    type: per-point
+    columns:
+      x: x
+      y: y
+      z: z
+      value: E_mpa
+    max_distance: 5.0
+    min_coverage: 0.95
+
+materials:
+  - name: Mat1
+    type: isotropic elastic
+    parameters:
+      E:
+        field: far_field
+        mapping: identity
+        clamp_min: 10.0
+      v: 0.3
+
+regions:
+  - name: Part1
+    tag: 1
+    material: Mat1
+
+boundary_conditions:
+  - name: FixBottom
+    type: zero_displacement
+    selector:
+      type: plane
+      point: [0.0, 0.0, 0.0]
+      normal: [0.0, 0.0, 1.0]
+      tolerance: 0.5
+    dofs: [x, y, z]

@@ -1,0 +1,40 @@
+# Deliberately broken case: non-manifold Thingi10K STL -> expects E_STL_NON_MANIFOLD
+version: "1.0"
+case_name: broken_non_manifold
+
+units:
+  length: mm
+  force: N
+  mass: tonne
+  time: s
+
+geometry:
+  stl_path: ../../data/thingi10k/broken_non_manifold.stl
+  repair_policy: conservative
+  allow_multiple_components: true
+
+mesh:
+  element_type: tet4
+  target_size: 4.0
+
+materials:
+  - name: Mat1
+    type: isotropic elastic
+    parameters:
+      E: 1000.0
+      v: 0.3
+
+regions:
+  - name: Part1
+    tag: 1
+    material: Mat1
+
+boundary_conditions:
+  - name: FixBottom
+    type: zero_displacement
+    selector:
+      type: plane
+      point: [0.0, 0.0, 0.0]
+      normal: [0.0, 0.0, 1.0]
+      tolerance: 0.5
+    dofs: [x, y, z]

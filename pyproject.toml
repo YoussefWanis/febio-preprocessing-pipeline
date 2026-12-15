@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "febprep"
+version = "0.1.0"
+description = "Deterministic preprocessing pipeline for FEBio 4.13 simulations (STL + parameter map -> validated .feb + manifest)"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "gmsh>=4.12",
+    "meshio>=5.3",
+    "trimesh>=4.4",
+    "numpy>=1.26",
+    "scipy>=1.13",
+    "lxml>=5.2",
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+repair = [
+    "pymeshfix>=0.16",
+]
+testdata = [
+    "thingi10k>=1.0",
+]
+ui = [
+    "flask>=3.0",
+    "flask-cors>=4.0",
+]
+
+[project.scripts]
+febprep = "febprep.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/febprep"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "integration: end-to-end tests that invoke FEBio",
+    "slow: slower meshing or dataset tests",
+]

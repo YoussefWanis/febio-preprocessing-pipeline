@@ -1,0 +1,96 @@
+# Thingi10K clean_1 (file_id=37322): heterogeneous Young's modulus varying linearly along z
+version: "1.0"
+case_name: thingi10k_linear_z
+
+units:
+  length: mm
+  force: N
+  mass: tonne
+  time: s
+  stl_scale: 1.0
+
+geometry:
+  stl_path: ../../data/thingi10k/clean_1.stl
+  repair_policy: conservative
+  max_volume_change_pct: 2.0
+
+mesh:
+  element_type: tet4
+  target_size: 3.5
+  seed: 42
+
+fields:
+  - name: linear_z_E
+    file: ../../data/thingi10k/clean_1_linear_z_E.csv
+    type: per-point
+    columns:
+      x: x
+      y: y
+      z: z
+      value: E_mpa
+    units: MPa
+    resample_method: idw
+    idw_k: 4
+    idw_power: 2.0
+    max_distance: 8.0
+    min_coverage: 0.98
+
+materials:
+  - name: GradedSolid
+    type: isotropic elastic
+    parameters:
+      density: 1.0e-9
+      E:
+        field: linear_z_E
+        mapping: identity
+        clamp_min: 100.0
+        clamp_max: 5000.0
+      v: 0.3
+
+regions:
+  - name: Body
+    tag: 1
+    material: GradedSolid
+
+boundary_conditions:
+  - name: FixBottom
+    type: zero_displacement
+    selector:
+      type: plane
+      point: [0.0, 0.0, 0.0]
+      normal: [0.0, 0.0, 1.0]
+      tolerance: 0.5
+    dofs: [x, y, z]
+
+loads:
+  - name: TopTraction
+    type: traction
+    selector:
+      type: plane
+      point: [0.0, 0.0, 24.74]
+      normal: [0.0, 0.0, 1.0]
+      tolerance: 0.5
+    vector: [0.0, 0.0, -1.0]
+    load_curve: 1
+
+load_curves:
+  - id: 1
+    interpolate: LINEAR
+    points:
+      - [0.0, 0.0]
+      - [1.0, 1.0]
+
+solver:
+  analysis: STATIC
+  time_steps: 2
+  step_size: 0.5
+  time_stepper:
+    dtmin: 0.01
+    dtmax: 0.5
+    max_retries: 5
+    opt_iter: 10
+
+output:
+  plot_variables:
+    - displacement
+    - stress

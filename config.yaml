@@ -1,0 +1,32 @@
+# FEBio preprocessing pipeline global configuration
+febio:
+  executable: "C:/Program Files/FEBioStudio/bin/febio4.exe"
+  pinned_version: "4.13.0"
+  feb_format_version: "4.0"
+  default_template: "templates/reference_static.feb"
+  smoke_timeout_seconds: 120
+
+defaults:
+  gmsh_seed: 42
+  gmsh_threads: 1
+  stl_repair:
+    max_volume_change_pct: 2.0
+    degenerate_area_tol: 1.0e-12
+    duplicate_vertex_tol: 1.0e-9
+    bbox_min_extent_mm: 0.1
+    bbox_max_extent_mm: 10000.0
+  mesh_quality:
+    max_aspect_ratio: 20.0
+    min_dihedral_deg: 5.0
+    min_scaled_jacobian: 0.05
+    min_volume: 1.0e-12
+  fields:
+    min_coverage: 0.95
+    idw_k: 4
+    idw_power: 2.0
+  validation:
+    rbm_svd_tol: 1.0e-8
+    poisson_min: -0.99
+    poisson_max: 0.4999
+    youngs_modulus_min_mpa: 1.0e-6
+    youngs_modulus_max_mpa: 1.0e7

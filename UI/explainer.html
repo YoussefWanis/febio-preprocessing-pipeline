@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How febprep Works — Visual Pipeline Explainer</title>
+  <link rel="stylesheet" href="/ui/styles.css" />
+  <style>
+    html, body {
+      height: auto;
+      overflow-y: auto;
+    }
+    .exp-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 64px 20px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #121c30 0%, #0d1526 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 26px 28px;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      margin: 0 0 10px 0;
+      font-size: 26px;
+      letter-spacing: 0.2px;
+    }
+    .hero p {
+      margin: 0 0 14px 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 900px;
+    }
+    .flow-diagram {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .flow-step {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .flow-step:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .flow-num {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    .flow-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .stage-section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stage-header h2 {
+      margin: 0;
+      font-size: 19px;
+    }
+    .stage-desc {
+      color: #cbd5e1;
+      font-size: 14.5px;
+      line-height: 1.65;
+      margin: 0 0 16px 0;
+    }
+    .io-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .io-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .io-box h4 {
+      margin: 0 0 6px 0;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--accent);
+    }
+    .io-box p, .io-box li {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+    .io-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .figure-frame {
+      background: #070b12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 12px;
+    }
+    .figure-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+    .figure-caption {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      padding: 0 4px;
+    }
+    .tier-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .glossary-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 15px;
+    }
+    .glossary-card h4 {
+      margin: 0 0 6px 0;
+      font-size: 14px;
+      color: var(--accent);
+    }
+    .glossary-card p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" style="position: sticky; top: 0; z-index: 20;">
+    <div class="brand">
+      <h1>febprep — How the Pipeline Works</h1>
+      <span class="brand-sub">Visual Walkthrough Using Real Pre-Run Bologna Femur &amp; Thingi10K Outputs</span>
+    </div>
+    <div class="topbar-meta">
+      <a href="/" class="btn btn-primary" style="text-decoration: none;">Open Interactive Workbench →</a>
+    </div>
+  </header>
+
+  <div class="exp-container">
+    <!-- HERO -->
+    <section class="hero">
+      <h1>From a Raw 3D Scan (STL) to a Verified FEBio Biomechanics Simulation</h1>
+      <p>
+        Finite Element Analysis (FEA) solvers like <strong>FEBio 4.13</strong> cannot directly simulate a raw 3D surface scan (<code>.stl</code>) or a spreadsheet of bone stiffness values (<code>.csv</code>).
+        They require a watertight 3D tetrahedral volume mesh, exact element-level material definitions, mathematically valid boundary conditions that prevent the object from flying off into space, and strict FEBio 4.0 XML syntax.
+      </p>
+      <p>
+        <strong><code>febprep</code></strong> automates that entire preprocessing workflow deterministically: given an <strong>STL surface</strong>, optional <strong>CSV spatial property maps</strong>, and a single versioned <strong><code>spec.yaml</code></strong> recipe, it checks, repairs, meshes, maps materials, selects faces/nodes, writes a byte-identical <code>.feb</code> file, statically validates it, runs a quick FEBio smoke test, and saves an auditable <code>manifest.json</code> + separate <strong>Force Distribution Heatmap</strong>.
+      </p>
+
+      <div class="flow-diagram">
+        <a class="flow-step" href="#stage-0">
+          <div class="flow-num">INPUTS</div>
+          <div class="flow-title">STL + CSV + spec.yaml</div>
+          <div class="flow-sub">Explicit units &amp; tiers</div>
+        </a>
+        <a class="flow-step" href="#stage-1">
+          <div class="flow-num">STAGE 1–2</div>
+          <div class="flow-title">STL Check &amp; Repair</div>
+          <div class="flow-sub">Watertight &amp; manifold</div>
+        </a>
+        <a class="flow-step" href="#stage-2">
+          <div class="flow-num">STAGE 3–4</div>
+          <div class="flow-title">3D Mesh &amp; Quality</div>
+          <div class="flow-sub">Gmsh tet4 + thresholds</div>
+        </a>
+        <a class="flow-step" href="#stage-3">
+          <div class="flow-num">STAGE 5</div>
+          <div class="flow-title">Field Resampling</div>
+          <div class="flow-sub">CT modulus → mesh</div>
+        </a>
+        <a class="flow-step" href="#stage-4">
+          <div class="flow-num">STAGE 6</div>
+          <div class="flow-title">Selectors &amp; XML</div>
+          <div class="flow-sub">BCs, loads &amp; .feb</div>
+        </a>
+        <a class="flow-step" href="#stage-5">
+          <div class="flow-num">STAGE 7</div>
+          <div class="flow-title">Force Heatmap</div>
+          <div class="flow-sub">Applied + Reactions</div>
+        </a>
+        <a class="flow-step" href="#stage-6">
+          <div class="flow-num">STAGE 8</div>
+          <div class="flow-title">FEBio Smoke Run</div>
+          <div class="flow-sub">Solve + manifest.json</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- STAGE 0: INPUTS & TIERS -->
+    <section class="stage-section" id="stage-0">
+      <div class="stage-header">
+        <h2>0. Inputs &amp; The Safety Boundary (<code>spec.yaml</code>)</h2>
+        <div>
+          <span class="pill pill-physics">physics tier</span>
+          <span class="pill pill-numerical">numerical tier</span>
+        </div>
+      </div>
+      <p class="stage-desc">
+        Everything starts with a single declarative file — <strong><code>spec.yaml</code></strong> — validated by Pydantic (<code>spec.py</code>).
+        Because STL files contain raw numbers with <em>no physical units</em>, <code>febprep</code> refuses to guess: you must declare a Newtonian-consistent unit system (e.g. <code>mm / N / tonne / s</code>, where stress/modulus is in <code>MPa</code>).
+      </p>
+      <div class="tier-box">
+        <div class="io-box">
+          <h4>Numerical Tier — Safe for Automated Agents</h4>
+          <p>
+            Parameters that only affect discretization or solver convergence (<code>mesh.target_size</code>, <code>element_type</code>, <code>solver.step_size</code>, <code>time_stepper.max_retries</code>, <code>dtol/etol</code>, <code>resample_method</code>).
+            A future self-correcting agent is allowed to tune these automatically when a nonlinear solve struggles.
+          </p>
+        </div>
+        <div class="io-box">
+          <h4>Physics Tier — Requires Human Approval</h4>
+          <p>
+            Parameters that define the actual scientific problem (<code>units</code>, <code>stl_path</code>, material constitutive model &amp; stiffness, boundary conditions, loads, load curves).
+            If an automated edit touches any physics field, <code>febprep</code> blocks it immediately with <code>E_SPEC_TIER_VIOLATION</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 1-2: STL CHECK & REPAIR -->
+    <section class="stage-section" id="stage-1">
+      <div class="stage-header">
+        <h2>1–2. Surface Geometry Check &amp; Conservative Repair</h2>
+        <span class="pill pill-info">stl_check.py · stl_repair.py</span>
+      </div>
+      <p class="stage-desc">
+        An STL file is just a hollow shell of surface triangles. Before turning that shell into a solid 3D volume, <code>stl_check.py</code> inspects it without making any silent modifications:
+        is it <strong>watertight</strong> (zero open holes)? Is it <strong>manifold</strong> (every edge shared by exactly 2 triangles)? Are there any <strong>self-intersecting triangles</strong>, zero-area degenerate triangles, or multiple disconnected pieces?
+        If minor defects exist under <code>repair_policy: conservative</code>, <code>stl_repair.py</code> welds vertices, fixes normals, caps tiny holes, logs every single edit, and aborts with <code>E_STL_REPAIR_VOL_DRIFT</code> if enclosed volume shifts beyond the allowed limit (default 2%).
+      </p>
+      <div class="io-grid">
+        <div class="io-box">
+          <h4>Real Good Input</h4>
+          <p>Bologna cadaveric left femur <code>P80L.stl</code>: <strong id="m-stl-faces">213,884</strong> triangles, 405.1 mm tall, 0 open edges, 0 self-intersections → <strong>PASS</strong>.</p>
+        </div>
+        <div class="io-box">
+          <h4>Real Broken Input</h4>
+          <p>Thingi10K model <code>#39585</code>: <strong id="m-broken-edges">72</strong> open boundary edges → rejected loudly with <code>E_STL_NOT_WATERTIGHT</code> (and logged to <code>manifest.json</code>).</p>
+        </div>
+        <div class="io-box">
+          <h4>No Silent Guessing</h4>
+          <p>Bounding-box extents are converted to <code>mm</code> using <code>units.length</code>. Implausible sizes emit a warning (<code>W_STL_BBOX_PLAUSIBILITY</code>) so unit mistakes are caught early.</p>
+        </div>
+      </div>
+      <div class="figure-frame">
+        <img src="/ui/explainer_assets/01_stl_check.png" alt="STL check comparison: clean Bologna femur vs broken open Thingi10K mesh" />
+        <div class="figure-caption">
+          <strong>Actual pipeline output:</strong> Left — watertight Bologna cadaveric femur surface passing all geometry checks. Right — Thingi10K <code>#39585</code> with its 72 open boundary edges highlighted in red, triggering <code>E_STL_NOT_WATERTIGHT</code>.
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 3-4: MESHING & QUALITY -->
+    <section class="stage-section" id="stage-2">
+      <div class="stage-header">
+        <h2>3–4. Deterministic 3D Volume Meshing &amp; Quality Gate</h2>
+        <span class="pill pill-info">mesher.py · quality.py</span>
+      </div>
+      <p class="stage-desc">
+        Once the surface shell is verified watertight, <code>mesher.py</code> uses <strong>Gmsh</strong> (single-threaded with a fixed random seed for 100% repeatability) to fill the interior with 3D tetrahedral solid elements (<code>tet4</code> by default, or quadratic <code>tet10</code>).
+        It then extracts the exterior triangular faces directly from the 3D tetrahedra so volume elements and surface faces always match (<code>tet4 ↔ tri3</code>, <code>tet10 ↔ tri6</code>) with outward-pointing normals.
+        Finally, <code>quality.py</code> computes every element's signed Jacobian, aspect ratio, minimum dihedral angle, and volume — failing loudly if any sliver or inverted tetrahedron would destabilize FEBio.
+      </p>
+      <div class="io-grid">
+        <div class="io-box">
+          <h4>Bologna Femur Mesh</h4>
+          <p><strong id="m-nodes">2,611</strong> nodes and <strong id="m-elems">8,859</strong> <code>tet4</code> elements generated cleanly in ~15s from the 213k-triangle CT scan.</p>
+        </div>
+        <div class="io-box">
+          <h4>Quality Gate Results</h4>
+          <p>Worst Aspect Ratio: <strong id="m-ar">3.06</strong> (&lt; 20) · Min Dihedral: <strong id="m-dih">18.3°</strong> (&gt; 5°) · Min Scaled Jacobian: <strong id="m-sj">0.186</strong> (&gt; 0.05) · 0 inverted elements.</p>
+        </div>
+        <div class="io-box">
+          <h4>Failure Codes</h4>
+          <p><code>E_MESH_NEG_JACOBIAN</code>, <code>E_MESH_QUALITY_ASPECT_RATIO</code>, <code>E_MESH_QUALITY_DIHEDRAL</code>, <code>E_MESH_QUALITY_JACOBIAN</code>.</p>
+        </div>
+      </div>
+      <div class="figure-frame">
+        <img src="/ui/explainer_assets/02_meshing_quality.png" alt="Gmsh 3D volume mesh and per-element quality histograms" />
+        <div class="figure-caption">
+          <strong>Actual pipeline output:</strong> Left — 3D tetrahedral centroids of the Bologna femur colored by scaled Jacobian. Right — distributions of Aspect Ratio, Min Dihedral Angle, and Scaled Jacobian against the red threshold gates.
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 5: FIELD RESAMPLING -->
+    <section class="stage-section" id="stage-3">
+      <div class="stage-header">
+        <h2>5. Spatial Field Resampling (CT Bone Stiffness → Our New Mesh)</h2>
+        <span class="pill pill-info">fields.py</span>
+      </div>
+      <p class="stage-desc">
+        Real human bone is <em>not</em> uniform: the outer cortical shaft is ~20,000 MPa (stiff like dense composite), while the inner spongy trabecular bone at the ends is ~500–4,000 MPa.
+        In the Bologna dataset, the authors' Young's modulus CSV belongs to their own <strong>625,788-element</strong> Ansys mesh.
+        <code>fields.py</code> builds a fast 3D spatial KD-tree over the source coordinates and resamples each value onto our new <strong>8,859-element</strong> Gmsh mesh (via nearest element centroid or Inverse Distance Weighting), optionally applies constitutive power-law mappings &amp; min/max clamps, and verifies spatial coverage.
+      </p>
+      <div class="io-grid">
+        <div class="io-box">
+          <h4>Resampling Coverage</h4>
+          <p>Source: <strong id="m-src-pts">625,788</strong> Ansys centroids → Target: <strong>8,859</strong> Gmsh tets. Coverage: <strong id="m-cov">100.0%</strong> (median distance <strong id="m-nn">0.43 mm</strong>).</p>
+        </div>
+        <div class="io-box">
+          <h4>Mapped Stiffness Range</h4>
+          <p>Young's modulus <code>E</code> ranges from <strong id="m-emin">334</strong> MPa to <strong id="m-emax">24,733</strong> MPa (median <strong id="m-emed">4,389</strong> MPa), written into FEBio as <code>&lt;MeshData&gt;&lt;ElementData&gt;</code> on a single material.</p>
+        </div>
+        <div class="io-box">
+          <h4>Failure Protection</h4>
+          <p>If a CSV is shifted outside the mesh or in the wrong units, coverage drops below <code>min_coverage</code> and aborts with <code>E_FIELD_COVERAGE_LOW</code>.</p>
+        </div>
+      </div>
+      <div class="figure-frame">
+        <img src="/ui/explainer_assets/03_field_resampling.png" alt="CT Youngs modulus resampling from 625k source mesh to 8.8k Gmsh mesh" />
+        <div class="figure-caption">
+          <strong>Actual pipeline output:</strong> Left — authors' 625,788-element CT modulus field. Center — resampled onto our 8,859-element Gmsh femur (note bright yellow stiff cortical shaft vs. purple trabecular ends). Right — bimodal cortical/trabecular stiffness histogram.
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 6: SELECTORS, WRITER & STATIC VALIDATION -->
+    <section class="stage-section" id="stage-4">
+      <div class="stage-header">
+        <h2>6. Geometric Selectors, XML Generation &amp; Static Validation</h2>
+        <span class="pill pill-info">selectors.py · feb_writer.py · feb_validate.py</span>
+      </div>
+      <p class="stage-desc">
+        Instead of hardcoding brittle node IDs (which change whenever mesh resolution changes!), <code>selectors.py</code> uses <strong>geometric rules</strong> (<code>plane</code>, <code>box</code>, <code>sphere</code>, <code>normal_cone</code>, <code>region_tag</code>) to resolve boundary NodeSets and Surfaces automatically on any mesh.
+        Then <code>feb_writer.py</code> populates our reference FEBio 4.0 XML template (<code>templates/reference_static.feb</code>) strictly via <code>lxml</code> — producing byte-identical output on repeated runs.
+        Before touching the solver, <code>feb_validate.py</code> checks XML syntax, all cross-references, element/surface pairing, positive Jacobians, unit-aware material ranges, and computes the <strong>6-DOF rigid-body-motion (RBM) SVD rank</strong> to guarantee the object cannot translate or spin freely.
+      </p>
+      <div class="io-grid">
+        <div class="io-box">
+          <h4>Resolved Selectors (Femur)</h4>
+          <p><code>FixDistalCondyles</code>: 136 nodes (<strong id="m-dofs">408</strong> constrained DOFs, RBM rank <strong id="m-rbm">6/6</strong>).<br /><code>ProximalCompression</code>: 65 surface faces loaded with <code>-2.0 MPa</code> Z-traction.</p>
+        </div>
+        <div class="io-box">
+          <h4>FEBio 4.0 XML Grounding</h4>
+          <p>Every XML tag is grounded in FEBio Studio 3.2 exports + the bundled FEBio 4.13 manual. Heterogeneous stiffness uses <code>&lt;E type="map"&gt;</code> + <code>&lt;MeshData&gt;&lt;ElementData&gt;</code>.</p>
+        </div>
+        <div class="io-box">
+          <h4>Static Validation Codes</h4>
+          <p>Catches <code>E_NO_CONSTRAINTS</code>, <code>E_RIGID_BODY_MOTION</code>, <code>E_REF_MISSING_*</code>, <code>E_ELEM_SURF_MISMATCH</code>, and <code>E_MATERIAL_PARAM_OUT_OF_RANGE</code> before FEBio ever runs.</p>
+        </div>
+      </div>
+      <div class="figure-frame">
+        <img src="/ui/explainer_assets/04_selectors_bc_loads.png" alt="Geometric selectors resolving fixed distal condyles and proximal hip load" />
+        <div class="figure-caption">
+          <strong>Actual pipeline output:</strong> Front and side views of the Bologna femur showing the plane half-space selectors automatically tagging fixed distal condyle nodes (cyan) and proximal compression faces with downward traction arrows (yellow/amber).
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 7: SEPARATE FORCE DISTRIBUTION HEATMAP -->
+    <section class="stage-section" id="stage-5">
+      <div class="stage-header">
+        <h2>7. Separate Output: Applied &amp; Reaction Force Distribution Heatmap</h2>
+        <span class="pill pill-ok">api/heatmap.py · force_heatmap.json</span>
+      </div>
+      <p class="stage-desc">
+        Every run produces a separate <strong>Force Distribution Heatmap</strong> (saved as <code>force_heatmap.json</code> and rendered interactively in the Workbench's <em>Force Distribution Heatmap</em> tab).
+        It integrates the applied pressure/traction loads over every surface triangle to compute exact nodal equivalent forces <strong>F<sub>app</sub></strong> (in Newtons), and pairs them with FEBio 4.13's solved nodal reaction forces <strong>R</strong> at the fixed supports — verifying Newton's laws of static equilibrium (<strong>|ΣF<sub>app</sub> + ΣR| ≈ 0</strong>)!
+      </p>
+      <div class="io-grid">
+        <div class="io-box">
+          <h4>Applied Load Resultant</h4>
+          <p>Proximal hip compression integrates to <strong id="m-fapp">—</strong> across the loaded superior surface nodes.</p>
+        </div>
+        <div class="io-box">
+          <h4>FEBio Reaction Resultant</h4>
+          <p>Distal condyle supports react with <strong id="m-freact">—</strong> in the exact opposite direction.</p>
+        </div>
+        <div class="io-box">
+          <h4>Static Equilibrium Residual</h4>
+          <p><code>|ΣF_app + ΣR|</code> = <strong id="m-fbal">—</strong> (confirming load integration and FEBio's solve agree to numerical precision).</p>
+        </div>
+      </div>
+      <div class="figure-frame">
+        <img src="/ui/explainer_assets/05_force_heatmap.png" alt="Applied force, FEBio reaction force, and combined force distribution heatmaps on the Bologna femur" />
+        <div class="figure-caption">
+          <strong>Actual pipeline output:</strong> Left — nodal applied equivalent forces integrated from the proximal <code>-2.0 MPa</code> hip traction (1,882.8 N across 43 loaded nodes). Center — FEBio 4.13's solved internal balancing nodal forces <code>R</code> (1,883.2 N across the same 43 active force nodes). Right — combined force field verifying static equilibrium (<code>|ΣF + ΣR| = 0.399 N</code>, 0.02% residual).
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 8: FEBIO SMOKE RUN & ARTIFACTS -->
+    <section class="stage-section" id="stage-6">
+      <div class="stage-header">
+        <h2>8. FEBio 4.13.0 Smoke Run &amp; Per-Run Provenance Manifest</h2>
+        <span class="pill pill-ok">smoke_run.py · manifest.py</span>
+      </div>
+      <p class="stage-desc">
+        Finally, <code>smoke_run.py</code> executes <strong>FEBio 4.13.0</strong> on 1–2 load steps with a timeout, checks for <code>N O R M A L   T E R M I N A T I O N</code>, and verifies the pinned solver version.
+        Every single input snapshot, repaired STL, mesh, `.feb`, validation JSON, smoke log, force heatmap, tool version, and SHA-256 hash is archived in <code>runs/&lt;case&gt;/&lt;timestamp&gt;/manifest.json</code> — even when a case fails, so a downstream self-correcting agent can read the exact failure code and respond intelligently.
+      </p>
+      <div class="figure-frame">
+        <img src="/ui/explainer_assets/06_febio_results.png" alt="FEBio 4.13 displacement field on Bologna femur and force heatmap on Thingi10K graded-E model" />
+        <div class="figure-caption">
+          <strong>Actual FEBio 4.13.0 smoke-run results:</strong> Left — Bologna femur displacement magnitude <code>|u|</code> (mm) showing proximal deflection while distal condyles stay anchored at 0 mm (solved in &lt;1 second). Right — Thingi10K <code>#37322</code> graded-modulus model showing balanced applied and reaction force distributions.
+        </div>
+      </div>
+    </section>
+
+    <!-- PLAIN-ENGLISH GLOSSARY -->
+    <section class="stage-section">
+      <div class="stage-header">
+        <h2>Quick Plain-English Glossary</h2>
+      </div>
+      <div class="glossary-grid">
+        <div class="glossary-card">
+          <h4>Watertight &amp; Manifold STL</h4>
+          <p>Imagine filling the 3D shape with water: if water leaks out (an open edge) or three faces meet at one edge (non-manifold), a 3D mesher cannot tell "inside" from "outside".</p>
+        </div>
+        <div class="glossary-card">
+          <h4>Negative Jacobian (Inverted Tet)</h4>
+          <p>A tetrahedron whose vertices are listed inside-out, giving negative volume. FEBio immediately crashes on negative Jacobians; <code>feb_writer.py</code> flips pure orientation errors and logs every flip.</p>
+        </div>
+        <div class="glossary-card">
+          <h4>Rigid-Body Motion (RBM) Rank 6/6</h4>
+          <p>Any 3D object has 6 free motions (3 translations + 3 rotations). Our validator builds the 6-DOF constraint matrix and checks its rank so an under-constrained model fails fast before solving.</p>
+        </div>
+        <div class="glossary-card">
+          <h4>Why Deterministic Output Matters</h4>
+          <p>Running the same <code>spec.yaml</code> twice produces byte-for-byte identical <code>.feb</code> files (same SHA-256 hash), making solver retries and scientific experiments 100% reproducible.</p>
+        </div>
+      </div>
+      <div style="margin-top: 20px; text-align: center;">
+        <a href="/" class="btn btn-primary" style="text-decoration: none; padding: 10px 20px; font-size: 14px;">
+          Launch Live febprep Workbench &amp; Interactive Heatmap →
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    fetch("/ui/explainer_assets/summary.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s) => {
+        if (!s || !s.femur) return;
+        const f = s.femur;
+        const set = (id, text) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        };
+        set("m-stl-faces", Number(f.stl_faces).toLocaleString());
+        set("m-broken-edges", String(f.broken_open_edges));
+        set("m-nodes", Number(f.mesh.nodes).toLocaleString());
+        set("m-elems", Number(f.mesh.elements).toLocaleString());
+        set("m-ar", String(f.mesh.max_ar));
+        set("m-dih", `${f.mesh.min_dih}°`);
+        set("m-sj", String(f.mesh.min_sj));
+        set("m-src-pts", Number(f.field_source_points).toLocaleString());
+        set("m-cov", `${f.field_coverage_pct}%`);
+        set("m-nn", `${f.field_nn_median_mm} mm`);
+        set("m-emin", Number(f.e_min_mpa).toLocaleString());
+        set("m-emed", Number(f.e_median_mpa).toLocaleString());
+        set("m-emax", Number(f.e_max_mpa).toLocaleString());
+        set("m-dofs", String(f.constrained_dofs));
+        set("m-rbm", `${f.rbm_rank}/6`);
+        if (f.force_summary) {
+          set("m-fapp", `${f.force_summary.total_applied_magnitude.toFixed(1)} N`);
+          set("m-freact", `${f.force_summary.total_reaction_magnitude.toFixed(1)} N`);
+          set("m-fbal", `${f.force_summary.force_balance_residual.toFixed(4)} N`);
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

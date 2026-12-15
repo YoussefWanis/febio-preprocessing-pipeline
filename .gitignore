@@ -1,0 +1,29 @@
+# Python / virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Downloaded datasets & generated simulation runs (never commit)
+data/
+runs/
+*.xplt
+*.log
+*.bak
+*.part
+*.cdb
+*.vtu
+*.vtk
+
+# Local secrets, OS & editor files
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+spec.schema.json

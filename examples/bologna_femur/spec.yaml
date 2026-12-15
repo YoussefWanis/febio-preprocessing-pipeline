@@ -1,0 +1,103 @@
+# Bologna cadaveric left femur (AMS Acta 9101, P80 protocol)
+# Units verified against BBCT-hip.docx & E_values_Left.csv:
+#   - Geometry (P80L.stl): mm (femur length = 405.07 mm)
+#   - Young's modulus (E_values_Left.csv, P80 column): MPa (trabecular ~500-4000 MPa, cortical ~15000-24000 MPa)
+#   - Poisson's ratio: 0.3 (per BBCT-hip.docx)
+version: "1.0"
+case_name: bologna_femur
+
+units:
+  length: mm
+  force: N
+  mass: tonne
+  time: s
+  stl_scale: 1.0
+
+geometry:
+  stl_path: ../../data/bologna_femur/P80L.stl
+  repair_policy: conservative
+  max_volume_change_pct: 2.0
+
+mesh:
+  element_type: tet4
+  target_size: 6.0
+  seed: 42
+
+fields:
+  - name: femur_E_mpa
+    file: ../../data/bologna_femur/femur_left_P80_E_centroids.csv
+    type: per-element
+    columns:
+      id: elem_id
+      x: x
+      y: y
+      z: z
+      value: E
+    units: MPa
+    value_scale: 1.0
+    coord_scale: 1.0
+    resample_method: nearest
+    max_distance: 8.0
+    min_coverage: 0.95
+
+materials:
+  - name: FemurBone
+    type: isotropic elastic
+    parameters:
+      density: 1.8e-9
+      E:
+        field: femur_E_mpa
+        mapping: identity
+        clamp_min: 1.0
+        clamp_max: 30000.0
+      v: 0.3
+
+regions:
+  - name: Femur
+    tag: 1
+    material: FemurBone
+
+boundary_conditions:
+  - name: FixDistalCondyles
+    type: zero_displacement
+    selector:
+      type: plane
+      point: [0.0, 0.0, -815.0]
+      normal: [0.0, 0.0, 1.0]
+      tolerance: 0.1
+      half_space: negative
+    dofs: [x, y, z]
+
+loads:
+  - name: ProximalCompression
+    type: traction
+    selector:
+      type: plane
+      point: [0.0, 0.0, -435.0]
+      normal: [0.0, 0.0, 1.0]
+      tolerance: 0.1
+      half_space: positive
+    vector: [0.0, 0.0, -2.0]
+    load_curve: 1
+
+load_curves:
+  - id: 1
+    interpolate: LINEAR
+    points:
+      - [0.0, 0.0]
+      - [1.0, 1.0]
+
+solver:
+  analysis: STATIC
+  time_steps: 2
+  step_size: 0.5
+  time_stepper:
+    dtmin: 0.01
+    dtmax: 0.5
+    max_retries: 5
+    opt_iter: 10
+
+output:
+  plot_variables:
+    - displacement
+    - stress
